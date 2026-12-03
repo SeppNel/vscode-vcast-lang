@@ -1,6 +1,6 @@
 {
     "name": "vcast-lang",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "displayName": "VectorCAST Highlight",
     "description": "Unofficial VectorCAST syntax highlight support for VS Code",
     "publisher": "SeppNel",
