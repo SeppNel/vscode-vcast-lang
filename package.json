@@ -1,9 +1,9 @@
 {
     "name": "vcast-lang",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "displayName": "VectorCAST Highlight",
     "description": "Unofficial VectorCAST syntax highlight support for VS Code",
-    "publisher": "PatrickZe",
+    "publisher": "SeppNel",
     "engines": {
         "vscode": "^1.39.0"
     },
@@ -18,11 +18,11 @@
     ],
     "repository": {
         "type": "git",
-        "url": "https://github.com/Patrick-Ze/vscode-vcast-lang"
+        "url": "https://github.com/SeppNel/vscode-vcast-lang"
     },
     "bugs": {
-        "url": "https://github.com/Patrick-Ze/vscode-vcast-lang/issues",
-        "email": "patrick.zeng.1995@gmail.com"
+        "url": "https://github.com/SeppNel/vscode-vcast-lang/issues",
+        "email": "nope@example.com"
     },
     "contributes": {
         "languages": [
@@ -52,13 +52,45 @@
             {
                 "language": "vcast.tst",
                 "scopeName": "source.vcast.tst",
-                "path": "./syntaxes/vcast.tst.tmLanguage.json"
+                "path": "./syntaxes/vcast.tst.tmLanguage.json",
+                "embeddedLanguages": {
+                    "meta.embedded.block.cpp": "cpp"
+                }
             },
             {
                 "language": "vcast.env",
                 "scopeName": "source.vcast.env",
-                "path": "./syntaxes/vcast.env.tmLanguage.json"
+                "path": "./syntaxes/vcast.env.tmLanguage.json",
+                "embeddedLanguages": {
+                    "meta.embedded.block.cpp": "cpp"
+                }
             }
-        ]
+        ],
+        "configurationDefaults": {
+            "editor.tokenColorCustomizations": {
+                "textMateRules": [
+                    {
+                        "scope": "keyword.vcast",
+                        "settings": {
+                            "foreground": "#E5A04B",
+                            "fontStyle": "bold"
+                        }
+                    },
+                    {
+                        "scope": "entity.name.function.vcast.unit",
+                        "settings": {
+                            "foreground": "#F7768E"
+                        }
+                    },
+                    {
+                        "scope": "variable.other.vcast.placeholder",
+                        "settings": {
+                            "foreground": "#2AC3DE",
+                            "fontStyle": "italic"
+                        }
+                    }
+                ]
+            }
+        }
     }
 }

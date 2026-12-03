@@ -7,13 +7,29 @@
 		  "name": "comment.line.vcast"
 		},
 		{
-		  "match": "^TEST\\.(?:UNIT|SUBPROGRAM|NAME)(:)(.*)$",
-		  "name": "keyword.vcast",
+		  "match": "^(TEST\\.UNIT)(:)(.*)$",
 		  "captures": {
 			"1": {
-			  "name": "keyword.vcast.cmd"
+			  "name": "keyword.vcast"
 			},
 			"2": {
+			  "name": "keyword.vcast.cmd"
+			},
+			"3": {
+			  "name": "entity.name.function.vcast.unit"
+			}
+		  }
+		},
+		{
+		  "match": "^(TEST\\.(?:SUBPROGRAM|NAME))(:)(.*)$",
+		  "captures": {
+			"1": {
+			  "name": "keyword.vcast"
+			},
+			"2": {
+			  "name": "keyword.vcast.cmd"
+			},
+			"3": {
 			  "name": "support.variable.vcast"
 			}
 		  }
@@ -35,21 +51,32 @@
 		  }
 		},
 		{
-		  "begin": "^TEST\\.(\\w+)_USER_CODE(:)(.*)$",
-		  "end": "^TEST\\.END_(\\1)_USER_CODE(:)",
-		  "name": "keyword.vcast",
-		  "contentName": "keyword.vcast.cmd",
+		  "comment": "User code blocks (e.g. EXPECTED_GLOBALS_USER_CODE). 'while' so the END line always closes the block, even if the C++ inside left a construct open.",
+		  "begin": "^(TEST\\.(?!END_)(\\w+)_USER_CODE)(:)(.*)$",
+		  "while": "^(?!TEST\\.END_\\2_USER_CODE\\b)",
+		  "contentName": "meta.embedded.block.cpp",
+		  "patterns": [
+			{
+			  "include": "source.cpp#function_body_context"
+			}
+		  ],
 		  "beginCaptures": {
-			"2": {
-			  "name": "keyword.vcast.cmd"
+			"1": {
+			  "name": "keyword.vcast"
 			},
 			"3": {
-			  "name": "entity.name.function.vcast"
-			}
-		  },
-		  "endCaptures": {
-			"2": {
 			  "name": "keyword.vcast.cmd"
+			},
+			"4": {
+			  "patterns": [
+				{
+				  "include": "#placeholder"
+				},
+				{
+				  "match": ".+",
+				  "name": "entity.name.function.vcast"
+				}
+			  ]
 			}
 		  }
 		},
@@ -58,20 +85,60 @@
 		  "name": "keyword.vcast"
 		},
 		{
-		  "match": "^TEST\\.[^:]+(:)([^:]*)(:)?",
-		  "name": "keyword.vcast",
+		  "comment": "TEST.CMD:unit.path:value. The unit is the leading name before the first '.'; the path may contain '::'; the value follows the first single ':'.",
+		  "match": "^(TEST\\.\\w+)(:)(?:(\\w+)(?=\\.))?((?:::|[^:])*)(?:(:)(.*))?$",
 		  "captures": {
 			"1": {
-			  "name": "keyword.vcast.cmd"
+			  "name": "keyword.vcast"
 			},
 			"2": {
-			  "name": "entity.name.function.vcast"
+			  "name": "keyword.vcast.cmd"
 			},
 			"3": {
+			  "name": "entity.name.function.vcast.unit"
+			},
+			"4": {
+			  "name": "entity.name.function.vcast",
+			  "patterns": [
+				{
+				  "include": "#placeholder"
+				}
+			  ]
+			},
+			"5": {
 			  "name": "keyword.vcast.cmd"
 			}
 		  }
 		}
 	  ],
+	"repository": {
+		"placeholder": {
+			"comment": "VectorCAST placeholders such as <<Stanag::Alert_msg_test instance>>",
+			"match": "<<[^<>\\n]*>>",
+			"name": "variable.other.vcast.placeholder"
+		},
+		"for_decl_type": {
+			"match": "\\b(?!(?:int|unsigned|signed|char|short|long|float|double|bool|void|auto|const|volatile|static)\\b)((?:\\w+::)*\\w+)(?=\\s*[*&]+\\s*\\w+\\s*(?:=|:(?!:))|\\s+\\w+\\s*(?:=|:(?!:)))",
+			"name": "entity.name.type.vcast.for"
+		}
+	},
+	"injections": {
+		"L:meta.embedded.block.cpp": {
+			"comment": "Placeholders inside embedded C++ code, at any nesting depth",
+			"patterns": [
+				{
+					"include": "#placeholder"
+				}
+			]
+		},
+		"L:meta.embedded.block.cpp meta.parens.control.for.cpp": {
+			"comment": "The C++ grammar does not mark user types in a for-loop declaration (for (Uint16 i = 0; ...)) as types",
+			"patterns": [
+				{
+					"include": "#for_decl_type"
+				}
+			]
+		}
+	},
 	"scopeName": "source.vcast.tst"
 }
